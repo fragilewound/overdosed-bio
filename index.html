@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>overdosed</title>
+  <meta property="og:title" content="OVERDOSED">
+  <meta property="og:description" content="Join OVERDOSED on Discord">
+  <meta property="og:url" content="https://discord.gg/2fTvSVnbmQ">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="pfp.jpeg">
+  <meta name="theme-color" content="#00dcdc">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='sans-serif' font-weight='bold'>O</text></svg>">
+  <style>
+    @import url('https://cdn.jsdelivr.net/npm/typeface-minecraft@1.0.0/index.css');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      font-family: 'Minecraft', 'Courier New', monospace;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: unset;
+    }
+
+    /* ============ SPLASH / PREVIEW SCREEN ============ */
+    #splashScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-text {
+      font-family: 'Minecraft', 'Courier New', monospace;
+      font-size: 1.5rem;
+      letter-spacing: 4px;
+      text-transform: lowercase;
+      color: #e0e0e0;
+      text-shadow: 0 0 20px rgba(0, 220, 220, 0.4), 0 0 60px rgba(0, 220, 220, 0.1);
+      animation: splashPulse 3s ease-in-out infinite alternate;
+    }
+
+    .splash-hint {
+      font-family: 'Minecraft', 'Courier New', monospace;
+      font-size: 0.6rem;
+      color: #444;
+      letter-spacing: 2px;
+      text-transform: lowercase;
+      margin-top: 24px;
+      animation: splashHintFade 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes splashPulse {
+      0% { text-shadow: 0 0 20px rgba(0, 220, 220, 0.4), 0 0 60px rgba(0, 220, 220, 0.1); }
+      100% { text-shadow: 0 0 40px rgba(0, 220, 220, 0.7), 0 0 100px rgba(0, 220, 220, 0.2); }
+    }
+
+    @keyframes splashHintFade {
+      0% { opacity: 0.3; }
+      100% { opacity: 0.8; }
+    }
+
+    /* Splash rain particles */
+    .splash-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* ============ BACKGROUND ============ */
+    .bg-image {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: url('bg.jpeg') center center / cover no-repeat;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    /* Rain particles */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      top: -10px;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(0, 220, 220, 0.0), rgba(0, 220, 220, 0.5));
+      border-radius: 0;
+      animation: rain linear infinite;
+    }
+
+    @keyframes rain {
+      0% { transform: translateY(-10px); opacity: 0; }
+      5% { opacity: 1; }
+      95% { opacity: 0.6; }
+      100% { transform: translateY(105vh); opacity: 0; }
+    }
+
+    /* Scanlines */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.05) 0px,
+        rgba(0, 0, 0, 0.05) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* ============ MAIN CARD ============ */
+    .card {
+      position: relative;
+      z-index: 3;
+      width: 420px;
+      max-width: 100%;
+      background: linear-gradient(145deg, rgba(13, 13, 13, 0.94) 0%, rgba(17, 17, 17, 0.96) 50%, rgba(10, 10, 10, 0.94) 100%);
+      border: 1px solid rgba(0, 220, 220, 0.35);
+      border-radius: 20px;
+      padding: 40px 28px 30px;
+      text-align: center;
+      box-shadow:
+        0 0 30px rgba(0, 220, 220, 0.1),
+        0 0 80px rgba(0, 220, 220, 0.03),
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        inset 0 0 40px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 1s ease-out, cardGlow 4s ease-in-out infinite alternate;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    @keyframes cardGlow {
+      0% {
+        box-shadow:
+          0 0 30px rgba(0, 220, 220, 0.1),
+          0 0 80px rgba(0, 220, 220, 0.03),
+          0 20px 60px rgba(0, 0, 0, 0.6),
+          inset 0 0 40px rgba(0, 0, 0, 0.5);
+      }
+      100% {
+        box-shadow:
+          0 0 40px rgba(0, 220, 220, 0.2),
+          0 0 100px rgba(0, 220, 220, 0.06),
+          0 20px 60px rgba(0, 0, 0, 0.6),
+          inset 0 0 40px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============ DISCORD-STYLE AVATAR FRAME ============ */
+    .avatar-wrapper {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      margin: 0 auto 22px;
+    }
+
+    /* Avatar ring (static, no color) */
+    .avatar-ring {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    /* Inner avatar image */
+    .avatar-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-ring-inner img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ============ USERNAME ============ */
+    .username {
+      font-size: 1.5rem;
+      color: #e0e0e0;
+      letter-spacing: 5px;
+      text-transform: lowercase;
+      margin-bottom: 4px;
+      text-shadow: 0 0 10px rgba(0, 220, 220, 0.3);
+      animation: glitch 5s infinite;
+    }
+
+    @keyframes glitch {
+      0%, 94%, 100% { text-shadow: 0 0 10px rgba(0, 220, 220, 0.3); }
+      95% { text-shadow: 2px 0 #ff0040, -2px 0 #00dcdc; }
+      96% { text-shadow: -2px 0 #ff0040, 2px 0 #00dcdc; }
+      97% { text-shadow: 0 0 10px rgba(0, 220, 220, 0.3); }
+    }
+
+    .handle {
+      font-size: 0.55rem;
+      color: #555;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    /* ============ DIVIDERS ============ */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 220, 220, 0.15), transparent);
+      margin: 16px 0;
+    }
+
+
+    /* ============ EMBED SHARED STYLES ============ */
+    .embed-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(6, 6, 6, 0.55);
+      text-decoration: none;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px) saturate(120%);
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      transform: translateZ(0);
+    }
+
+    /* Background image layer behind text */
+    .embed-link::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('embed-bg.jpeg') center center / cover no-repeat;
+      opacity: 0.16;
+      z-index: -2;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      transform: scale(1);
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      filter: saturate(1.2) contrast(1.05);
+    }
+
+    .embed-link:hover::after {
+      opacity: 0.22;
+      transform: scale(1.02);
+    }
+
+    /* Shimmer sweep on hover */
+    .embed-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      transition: left 0.5s ease;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+      opacity: 0.7;
+    }
+
+    .embed-link:hover::before {
+      left: 100%;
+    }
+
+    .embed-link:hover {
+      transform: translateY(-2px) scale(1.01);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .embed-link:focus-visible {
+      outline: 2px solid rgba(0, 220, 220, 0.6);
+      outline-offset: 2px;
+    }
+
+    /* ============ DISCORD WIDGET ============ */
+    .discord-embed {
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.12) 0%, rgba(88, 101, 242, 0.04) 50%, rgba(20, 20, 50, 0.3) 100%);
+      border: 1px solid rgba(88, 101, 242, 0.25);
+      color: #b0b8f0;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.35),
+        0 0 15px rgba(88, 101, 242, 0.08),
+        inset 0 1px 0 rgba(88, 101, 242, 0.1);
+    }
+
+    .discord-embed::before {
+      background: linear-gradient(90deg, transparent, rgba(88, 101, 242, 0.08), transparent);
+    }
+
+    .discord-embed:hover {
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.2) 0%, rgba(88, 101, 242, 0.08) 50%, rgba(20, 20, 50, 0.4) 100%);
+      border-color: rgba(88, 101, 242, 0.55);
+      color: #dee1fc;
+      transform: translateY(-3px);
+      box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.45),
+        0 0 30px rgba(88, 101, 242, 0.15),
+        inset 0 1px 0 rgba(88, 101, 242, 0.15);
+    }
+
+    .discord-embed svg {
+      width: 26px;
+      height: 26px;
+      fill: #5865F2;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(88, 101, 242, 0.4));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+
+    .discord-embed:hover svg {
+      filter: drop-shadow(0 0 10px rgba(88, 101, 242, 0.6));
+      transform: scale(1.1);
+    }
+
+    /* ============ BIO LINK WIDGET ============ */
+    .bio-link-embed {
+      background: linear-gradient(135deg, rgba(0, 220, 220, 0.1) 0%, rgba(0, 220, 220, 0.03) 50%, rgba(0, 20, 20, 0.3) 100%);
+      border: 1px solid rgba(0, 220, 220, 0.22);
+      color: #8ecfcf;
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: lowercase;
+      box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.35),
+        0 0 15px rgba(0, 220, 220, 0.06),
+        inset 0 1px 0 rgba(0, 220, 220, 0.08);
+    }
+
+    .bio-link-embed::before {
+      background: linear-gradient(90deg, transparent, rgba(0, 220, 220, 0.06), transparent);
+    }
+
+    .bio-link-embed:hover {
+      background: linear-gradient(135deg, rgba(0, 220, 220, 0.16) 0%, rgba(0, 220, 220, 0.06) 50%, rgba(0, 20, 20, 0.4) 100%);
+      border-color: rgba(0, 220, 220, 0.45);
+      color: #b0e8e8;
+      transform: translateY(-3px);
+      box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.45),
+        0 0 30px rgba(0, 220, 220, 0.12),
+        inset 0 1px 0 rgba(0, 220, 220, 0.12);
+    }
+
+    .bio-link-embed svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 5px rgba(0, 220, 220, 0.3));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+
+    .bio-link-embed:hover svg {
+      filter: drop-shadow(0 0 8px rgba(0, 220, 220, 0.5));
+      transform: scale(1.1);
+    }
+
+    /* ============ AUDIO PLAYER ============ */
+    .audio-player {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(30, 30, 30, 0.95) 0%, rgba(18, 18, 18, 0.98) 100%);
+      border: 1px solid rgba(0, 220, 220, 0.15);
+      border-radius: 12px;
+      padding: 14px 16px 12px;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .player-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .player-song-info {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-song-title {
+      font-size: 0.65rem;
+      color: #e0e0e0;
+      letter-spacing: 1.5px;
+      text-transform: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-song-artist {
+      font-size: 0.5rem;
+      color: #777;
+      letter-spacing: 1px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-spotify-link {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(30, 215, 96, 0.1);
+      border: 1px solid rgba(30, 215, 96, 0.2);
+      transition: all 0.3s ease;
+      margin-left: 12px;
+    }
+
+    .player-spotify-link:hover {
+      background: rgba(30, 215, 96, 0.25);
+      border-color: rgba(30, 215, 96, 0.5);
+      transform: scale(1.1);
+    }
+
+    .player-spotify-link svg {
+      width: 16px;
+      height: 16px;
+      fill: #1DB954;
+    }
+
+    /* Progress bar area */
+    .player-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .player-time {
+      font-size: 0.45rem;
+      color: #888;
+      letter-spacing: 0.5px;
+      min-width: 28px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    .player-progress-bar {
+      flex: 1;
+      position: relative;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .player-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00dcdc, #1DB954);
+      border-radius: 2px;
+      width: 0%;
+      position: relative;
+      transition: width 0.1s linear;
+    }
+
+    .player-progress-bar:hover .player-progress-fill {
+      background: linear-gradient(90deg, #00ffff, #1ed760);
+    }
+
+    .player-progress-thumb {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      box-shadow: 0 0 6px rgba(0, 220, 220, 0.4);
+    }
+
+    .player-progress-bar:hover .player-progress-thumb {
+      opacity: 1;
+    }
+
+    /* Controls row */
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .player-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .player-btn svg {
+      fill: #aaa;
+      transition: fill 0.2s ease, transform 0.2s ease;
+    }
+
+    .player-btn:hover svg {
+      fill: #e0e0e0;
+      transform: scale(1.15);
+    }
+
+    .player-btn.btn-prev svg,
+    .player-btn.btn-next svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .player-btn.btn-play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 220, 220, 0.15);
+      border: 1px solid rgba(0, 220, 220, 0.3);
+      padding: 0;
+    }
+
+    .player-btn.btn-play:hover {
+      background: rgba(0, 220, 220, 0.3);
+      border-color: rgba(0, 220, 220, 0.5);
+    }
+
+    .player-btn.btn-play svg {
+      width: 16px;
+      height: 16px;
+      fill: #00dcdc;
+    }
+
+    .player-btn.btn-play:hover svg {
+      fill: #00ffff;
+    }
+
+    /* ============ FOOTER BRANDING ============ */
+    .branding {
+      font-size: 0.5rem;
+      color: #333;
+      letter-spacing: 3px;
+      text-transform: lowercase;
+      margin-top: 10px;
+    }
+
+    /* Links section spacing */
+    .links-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .social-icon {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 220, 220, 0.25);
+      background: rgba(0, 0, 0, 0.35);
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .social-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: #bfeaea;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .social-icon:hover {
+      border-color: rgba(0, 220, 220, 0.55);
+      background: rgba(0, 220, 220, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .social-icon:hover svg {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 6px rgba(0, 220, 220, 0.5));
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+
+      .card {
+        padding: 32px 18px 24px;
+        border-radius: 16px;
+      }
+
+      .username {
+        font-size: 1.1rem;
+        letter-spacing: 3px;
+      }
+
+      .handle {
+        font-size: 0.5rem;
+        letter-spacing: 1px;
+      }
+
+      .avatar-wrapper {
+        width: 108px;
+        height: 108px;
+        margin-bottom: 18px;
+      }
+
+      .avatar-ring {
+        width: 108px;
+        height: 108px;
+      }
+
+      .embed-link {
+        padding: 14px 18px;
+        gap: 10px;
+      }
+
+      .discord-embed {
+        font-size: 0.6rem;
+        letter-spacing: 2px;
+      }
+
+      .discord-embed svg { width: 22px; height: 22px; }
+
+      .bio-link-embed {
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+      }
+
+      .bio-link-embed svg { width: 16px; height: 16px; }
+
+      .splash-text {
+        font-size: 1rem;
+        letter-spacing: 3px;
+      }
+
+      .splash-hint {
+        font-size: 0.5rem;
+      }
+
+      .links-section {
+        gap: 8px;
+      }
+
+      .social-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+
+      .social-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .divider {
+        margin: 12px 0;
+      }
+
+      .branding {
+        font-size: 0.45rem;
+        letter-spacing: 2px;
+      }
+
+      .audio-player {
+        padding: 10px 12px 10px;
+      }
+
+      .player-song-title {
+        font-size: 0.55rem;
+      }
+
+      .player-song-artist {
+        font-size: 0.45rem;
+      }
+
+      .player-controls {
+        gap: 16px;
+      }
+
+      .player-btn.btn-play {
+        width: 32px;
+        height: 32px;
+      }
+
+      .player-spotify-link {
+        width: 24px;
+        height: 24px;
+      }
+
+      .player-spotify-link svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body { padding: 8px; }
+
+      .card {
+        padding: 28px 14px 20px;
+        border-radius: 14px;
+      }
+
+      .username {
+        font-size: 0.9rem;
+        letter-spacing: 2px;
+      }
+
+      .avatar-wrapper {
+        width: 96px;
+        height: 96px;
+      }
+
+      .avatar-ring {
+        width: 96px;
+        height: 96px;
+      }
+
+      .embed-link {
+        padding: 12px 14px;
+      }
+
+      .discord-embed {
+        font-size: 0.5rem;
+        letter-spacing: 1px;
+      }
+
+      .bio-link-embed {
+        font-size: 0.5rem;
+      }
+
+      .splash-text {
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+      }
+    }
+
+    @media (min-width: 481px) and (min-height: 800px) {
+      .card {
+        padding-top: 48px;
+        padding-bottom: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ SPLASH / PREVIEW SCREEN ============ -->
+  <div id="splashScreen">
+    <div class="splash-particles" id="splashParticles"></div>
+    <div class="splash-text">overdosed - discord</div>
+    <div class="splash-hint">tap anywhere to enter</div>
+  </div>
+
+  <!-- Background image -->
+  <div class="bg-image"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Rain particle background -->
+  <div id="particles"></div>
+
+  <!-- Main card -->
+  <div class="card">
+    <div class="avatar-wrapper">
+      <div class="avatar-ring">
+        <div class="avatar-ring-inner">
+          <img src="pfp.jpeg" alt="overdosed">
+        </div>
+      </div>
+    </div>
+
+    <div class="username">overdosed</div>
+    <div class="handle">@overdosed</div>
+
+    <div class="divider"></div>
+
+    <!-- Audio Player -->
+    <audio id="bgAudio" preload="auto">
+      <source src="audio.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="audio-player" id="audioPlayer">
+      <div class="player-top-row">
+        <div class="player-song-info">
+          <div class="player-song-title" id="playerTitle">Doubt</div>
+          <div class="player-song-artist" id="playerArtist">Twenty One Pilots</div>
+        </div>
+        <a href="https://open.spotify.com/track/57yL3161hUMuw06zzzUCHi?si=LuFPtsNJRa6-XecqNnUVvw" target="_blank" rel="noopener noreferrer" class="player-spotify-link" id="playerSpotifyLink" title="Listen on Spotify">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+          </svg>
+        </a>
+      </div>
+      <div class="player-progress-row">
+        <span class="player-time" id="playerCurrentTime">0:00</span>
+        <div class="player-progress-bar" id="playerProgressBar">
+          <div class="player-progress-fill" id="playerProgressFill">
+            <div class="player-progress-thumb"></div>
+          </div>
+        </div>
+        <span class="player-time" id="playerDuration">0:00</span>
+      </div>
+      <div class="player-controls">
+        <button class="player-btn btn-prev" id="playerPrev" title="Previous">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
+        <button class="player-btn btn-play" id="playerPlayPause" title="Play">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" id="playPauseIcon">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <button class="player-btn btn-next" id="playerNext" title="Next">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Links section -->
+    <div class="links-section">
+      <!-- Discord link -->
+      <a href="https://discord.gg/2fTvSVnbmQ" target="_blank" rel="noopener noreferrer" class="embed-link discord-embed" title="Join OVERDOSED on Discord">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1569 2.4189z"/>
+        </svg>
+        OVERDOSED
+      </a>
+
+      <!-- Bio link -->
+      <a href="https://extorting.cloud/sex" target="_blank" rel="noopener noreferrer" class="embed-link bio-link-embed" title="sex - biolink">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+        </svg>
+        sex - biolink
+      </a>
+    </div>
+
+    <div class="social-icons">
+      <a class="social-icon" href="https://discord.com/users/trror1st" target="_blank" rel="noopener noreferrer" title="Discord">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1569 2.4189z"/>
+        </svg>
+      </a>
+      <a class="social-icon" href="https://t.me/swatjunkie" target="_blank" rel="noopener noreferrer" title="Telegram">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21.8 4.6c.2-1-1-1.8-1.9-1.4L2.8 10.2c-1 .4-.9 1.8.1 2.1l4.4 1.4 1.7 5.3c.2.7 1.1.9 1.7.4l2.5-2 4.8 3.5c.7.5 1.8.1 2-.8l1.8-15.5zM8.2 12.8l9.7-6.1-7.2 7.3-.3 3.6-1.3-4.1-3.2-1.1 2.3-.9z"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="branding">overdosed-bio.netlify.app</div>
+  </div>
+
+
+  <script>
+    // ============ SONG LIST ============
+    // Add more songs here: { title, artist, src, spotify }
+    var songs = [
+      {
+        title: 'Doubt',
+        artist: 'Twenty One Pilots',
+        src: 'audio.mp3',
+        spotify: 'https://open.spotify.com/track/57yL3161hUMuw06zzzUCHi?si=LuFPtsNJRa6-XecqNnUVvw'
+      },
+      {
+        title: 'Softcore',
+        artist: 'The Neighbourhood',
+        src: 'softcore.mp3',
+        spotify: 'https://open.spotify.com/track/2K7xn816oNHJZ0aVqdQsha?si=YPN456I5SbOEl28oZTJ55A'
+      },
+      {
+        title: 'Zeit',
+        artist: 'KMZ',
+        src: 'zeit.mp3',
+        spotify: 'https://open.spotify.com/track/7F5VWJXWTouxCgN8Aa1nCF?si=aiNSMB-oSeOpegzVB3vzbg'
+      },
+      {
+        title: 'Kein Herz (Kalbim Yok)',
+        artist: 'Beyazz',
+        src: 'kein-herz.mp3',
+        spotify: 'https://open.spotify.com/track/5nWgDH2ZzmIsCdReXOn66x?si=tQtWva9CSj2cO7Gc9aoxjg'
+      }
+    ];
+
+    // Pick a random song index
+    var currentIndex = Math.floor(Math.random() * songs.length);
+
+    // ============ SPLASH SCREEN ============
+    (function initSplash() {
+      var splash = document.getElementById('splashScreen');
+      var splashParticles = document.getElementById('splashParticles');
+
+      // Create splash rain
+      for (var i = 0; i < 40; i++) {
+        var p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+        p.style.animationDelay = (Math.random() * 3) + 's';
+        p.style.height = (Math.random() * 15 + 8) + 'px';
+        p.style.opacity = Math.random() * 0.4 + 0.2;
+        splashParticles.appendChild(p);
+      }
+
+      splash.addEventListener('click', function() {
+        splash.classList.add('hidden');
+        // Load and play the random song
+        loadSong(currentIndex);
+        bgAudio.volume = 0.5;
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      });
+    })();
+
+    // ============ RAIN PARTICLES ============
+    (function createRain() {
+      var container = document.getElementById('particles');
+      var count = 80;
+      for (var i = 0; i < count; i++) {
+        var p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+        p.style.animationDelay = (Math.random() * 3) + 's';
+        p.style.height = (Math.random() * 15 + 8) + 'px';
+        p.style.opacity = Math.random() * 0.4 + 0.2;
+        container.appendChild(p);
+      }
+    })();
+
+    // ============ AUDIO PLAYER ============
+    var bgAudio = document.getElementById('bgAudio');
+    var playerTitle = document.getElementById('playerTitle');
+    var playerArtist = document.getElementById('playerArtist');
+    var playerSpotifyLink = document.getElementById('playerSpotifyLink');
+    var playerPlayPause = document.getElementById('playerPlayPause');
+    var playPauseIcon = document.getElementById('playPauseIcon');
+    var playerPrev = document.getElementById('playerPrev');
+    var playerNext = document.getElementById('playerNext');
+    var playerProgressBar = document.getElementById('playerProgressBar');
+    var playerProgressFill = document.getElementById('playerProgressFill');
+    var playerCurrentTime = document.getElementById('playerCurrentTime');
+    var playerDuration = document.getElementById('playerDuration');
+
+    var isSeeking = false;
+
+    function formatTime(seconds) {
+      if (isNaN(seconds) || !isFinite(seconds)) return '0:00';
+      var m = Math.floor(seconds / 60);
+      var s = Math.floor(seconds % 60);
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function loadSong(index) {
+      var song = songs[index];
+      playerTitle.textContent = song.title;
+      playerArtist.textContent = song.artist;
+      playerSpotifyLink.href = song.spotify;
+      bgAudio.src = song.src;
+      bgAudio.load();
+      playerProgressFill.style.width = '0%';
+      playerCurrentTime.textContent = '0:00';
+      playerDuration.textContent = '0:00';
+    }
+
+    function updatePlayPauseIcon(playing) {
+      if (playing) {
+        playPauseIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        playerPlayPause.title = 'Pause';
+      } else {
+        playPauseIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        playerPlayPause.title = 'Play';
+      }
+    }
+
+    // Play/Pause
+    playerPlayPause.addEventListener('click', function() {
+      if (bgAudio.paused) {
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      } else {
+        bgAudio.pause();
+        updatePlayPauseIcon(false);
+      }
+    });
+
+    // Next song (or restart if only one song)
+    playerNext.addEventListener('click', function() {
+      if (songs.length > 1) {
+        currentIndex = (currentIndex + 1) % songs.length;
+        loadSong(currentIndex);
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      } else {
+        bgAudio.currentTime = 0;
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      }
+    });
+
+    // Previous song (or restart if only one song)
+    playerPrev.addEventListener('click', function() {
+      if (songs.length > 1 && bgAudio.currentTime < 3) {
+        currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+        loadSong(currentIndex);
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      } else {
+        bgAudio.currentTime = 0;
+        if (bgAudio.paused) {
+          bgAudio.play().then(function() {
+            updatePlayPauseIcon(true);
+          }).catch(function() {});
+        }
+      }
+    });
+
+    // Time update - progress bar
+    bgAudio.addEventListener('timeupdate', function() {
+      if (isSeeking) return;
+      var duration = bgAudio.duration;
+      if (duration && isFinite(duration)) {
+        var pct = (bgAudio.currentTime / duration) * 100;
+        playerProgressFill.style.width = pct + '%';
+        playerCurrentTime.textContent = formatTime(bgAudio.currentTime);
+      }
+    });
+
+    // Duration loaded
+    bgAudio.addEventListener('loadedmetadata', function() {
+      playerDuration.textContent = formatTime(bgAudio.duration);
+    });
+
+    bgAudio.addEventListener('durationchange', function() {
+      if (bgAudio.duration && isFinite(bgAudio.duration)) {
+        playerDuration.textContent = formatTime(bgAudio.duration);
+      }
+    });
+
+    // Song ended - go to next or loop
+    bgAudio.addEventListener('ended', function() {
+      if (songs.length > 1) {
+        currentIndex = (currentIndex + 1) % songs.length;
+        loadSong(currentIndex);
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      } else {
+        bgAudio.currentTime = 0;
+        bgAudio.play().then(function() {
+          updatePlayPauseIcon(true);
+        }).catch(function() {});
+      }
+    });
+
+    // Seek on progress bar click/drag
+    function seekFromEvent(e) {
+      var rect = playerProgressBar.getBoundingClientRect();
+      var x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+      var pct = x / rect.width;
+      if (bgAudio.duration && isFinite(bgAudio.duration)) {
+        bgAudio.currentTime = pct * bgAudio.duration;
+        playerProgressFill.style.width = (pct * 100) + '%';
+        playerCurrentTime.textContent = formatTime(bgAudio.currentTime);
+      }
+    }
+
+    playerProgressBar.addEventListener('mousedown', function(e) {
+      isSeeking = true;
+      seekFromEvent(e);
+
+      function onMove(e) {
+        seekFromEvent(e);
+      }
+      function onUp() {
+        isSeeking = false;
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+
+    // Touch support for seek bar
+    playerProgressBar.addEventListener('touchstart', function(e) {
+      isSeeking = true;
+      seekFromEvent(e.touches[0]);
+
+      function onTouchMove(e) {
+        e.preventDefault();
+        seekFromEvent(e.touches[0]);
+      }
+      function onTouchEnd() {
+        isSeeking = false;
+        document.removeEventListener('touchmove', onTouchMove);
+        document.removeEventListener('touchend', onTouchEnd);
+      }
+      document.addEventListener('touchmove', onTouchMove, { passive: false });
+      document.addEventListener('touchend', onTouchEnd);
+    });
+
+    // Load initial song info (without playing)
+    loadSong(currentIndex);
+  </script>
+</body>
+</html>
